@@ -3,8 +3,10 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 import { promises as fsp } from 'node:fs';
+import { brotliCompressSync, gzipSync, constants as zlibConstants } from 'node:zlib';
 import { languages } from 'i18n/const';
 import { Injectable, Inject } from '@nestjs/common';
 import { DI } from '@/di-symbols.js';
@@ -94,6 +96,36 @@ export class HtmlTemplateService {
 		};
 	}
 
+	// 初期ロードのCSSはチャンク分割の都合で多数の小さなファイルに分かれており、
+	// リクエスト数がそのままクリティカルパスのラウンドトリップになるため、
+	// 起動時に読み込み順を保ったまま1ファイルへ結合して配信する。
+	@bindThis
+	private async mergeCssFiles(viteFiles: ViteFiles): Promise<void> {
+		if (viteFiles.css.length <= 1) return;
+
+		try {
+			const contents = await Promise.all(
+				viteFiles.css.map((file) => fsp.readFile(resolve(this.frontendViteBuilt, file), 'utf-8')),
+			);
+			const merged = contents.join('\n');
+			const hash = createHash('sha256').update(merged).digest('base64url').slice(0, 10);
+			const mergedFile = `assets/merged-${hash}.css`;
+			const mergedPath = resolve(this.frontendViteBuilt, mergedFile);
+
+			await fsp.writeFile(mergedPath, merged);
+			await Promise.all([
+				fsp.writeFile(`${mergedPath}.br`, brotliCompressSync(merged, {
+					params: { [zlibConstants.BROTLI_PARAM_QUALITY]: 11 },
+				})),
+				fsp.writeFile(`${mergedPath}.gz`, gzipSync(merged, { level: zlibConstants.Z_BEST_COMPRESSION })),
+			]);
+
+			viteFiles.css = [mergedFile];
+		} catch {
+			// 結合に失敗しても個別ファイルの配信で動作は変わらないため無視する
+		}
+	}
+
 	@bindThis
 	private async prepareFrontendAssets() {
 		if (this.frontendAssetsFetched) return;
@@ -126,6 +158,7 @@ export class HtmlTemplateService {
 
 		if (feViteManifest != null) {
 			this.frontendViteFiles = this.collectViteAssetFiles(feViteManifest);
+			await this.mergeCssFiles(this.frontendViteFiles);
 		}
 
 		if (bootJs != null) {
