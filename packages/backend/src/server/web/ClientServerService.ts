@@ -222,6 +222,7 @@ export class ClientServerService {
 					maxAge: ms('30 days'),
 					immutable: true,
 					decorateReply: false,
+					preCompressed: true,
 				});
 				fastify.register(fastifyStatic, {
 					root: this.frontendEmbedViteOut,
@@ -229,6 +230,7 @@ export class ClientServerService {
 					maxAge: ms('30 days'),
 					immutable: true,
 					decorateReply: false,
+					preCompressed: true,
 				});
 				fastify.addHook('onRequest', handleRequestRedirectToOmitSearch);
 				done();
@@ -274,6 +276,7 @@ export class ClientServerService {
 			prefix: '/assets/',
 			maxAge: ms('7 days'),
 			decorateReply: false,
+			preCompressed: true,
 		});
 
 		fastify.register((fastify, options, done) => {
