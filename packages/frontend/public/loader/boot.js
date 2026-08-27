@@ -22,6 +22,12 @@
 		return;
 	}
 
+	// 未ログインで入口ページに来た訪問者には、スピナーの代わりに
+	// サーバーが描画したヒーロー (アイコン・サーバー名・説明) を即座に表示する
+	if (window.location.pathname === '/' && localStorage.getItem('account') == null) {
+		document.documentElement.classList.add('visitor');
+	}
+
 	//#region Detect language
 	const supportedLangs = LANGS;
 	/** @type { string } */

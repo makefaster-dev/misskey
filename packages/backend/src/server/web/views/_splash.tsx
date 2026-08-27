@@ -5,10 +5,17 @@
 
 export function Splash(props: {
 	icon?: string | null;
+	name?: string | null;
+	desc?: string | null;
 }) {
 	return (
 		<div id="splash">
 			<img id="splashIcon" src={props.icon || '/static-assets/splash.png'} />
+			<div id="visitorHero">
+				<img id="visitorHeroIcon" src={props.icon || '/static-assets/icons/192.png'} alt="" />
+				<h1 id="visitorHeroName" safe>{props.name || 'Misskey'}</h1>
+				{props.desc ? <p id="visitorHeroDesc" safe>{props.desc}</p> : null}
+			</div>
 			<div id="splashSpinner">
 				<svg class="spinner bg" viewBox="0 0 152 152" xmlns="http://www.w3.org/2000/svg">
 					<g transform="matrix(1,0,0,1,12,12)">
