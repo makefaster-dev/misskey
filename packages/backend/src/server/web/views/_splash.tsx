@@ -12,7 +12,7 @@ export function Splash(props: {
 		<div id="splash">
 			<img id="splashIcon" src={props.icon || '/static-assets/splash.png'} />
 			<div id="visitorHero">
-				<img id="visitorHeroIcon" src={props.icon || '/favicon.ico'} alt="" />
+				<img id="visitorHeroIcon" src={props.icon || '/static-assets/icons/192.png'} alt="" />
 				<h1 id="visitorHeroName" safe>{props.name || 'Misskey'}</h1>
 				{props.desc ? <p id="visitorHeroDesc" safe>{props.desc}</p> : null}
 			</div>
