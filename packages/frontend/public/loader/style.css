@@ -35,6 +35,44 @@ html {
 	pointer-events: none;
 }
 
+#visitorHero {
+	display: none;
+	position: absolute;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	margin: auto;
+	height: fit-content;
+	max-width: min(90vw, 500px);
+	text-align: center;
+}
+
+html.visitor #visitorHero {
+	display: block;
+}
+
+html.visitor #splashIcon,
+html.visitor #splashSpinner {
+	display: none;
+}
+
+#visitorHeroIcon {
+	width: 120px;
+	height: 120px;
+	border-radius: 16px;
+}
+
+#visitorHeroName {
+	margin: 16px 0 0 0;
+	font-size: 1.4em;
+}
+
+#visitorHeroDesc {
+	margin: 12px 0 0 0;
+	opacity: 0.7;
+}
+
 #splashSpinner {
 	position: absolute;
 	top: 0;

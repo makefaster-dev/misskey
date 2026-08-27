@@ -96,7 +96,7 @@ export function Layout(props: PropsWithChildren<CommonProps<{
 							Please turn on your JavaScript
 						</p>
 					</noscript>
-					<Splash icon={props.icon} />
+					<Splash icon={props.icon} name={props.instanceName ?? props.title} desc={props.desc} />
 					{props.children}
 				</body>
 			</html>
